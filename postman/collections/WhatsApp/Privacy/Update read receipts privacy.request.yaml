@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/privacy/read-receipts"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "value": "all"
+    }
+description: |-
+  Update read receipts privacy
+  Body fields (JSON):
+  - `value` [required, string, in:all,none]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 9000

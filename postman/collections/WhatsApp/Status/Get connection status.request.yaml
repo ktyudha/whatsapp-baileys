@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/status"
+method: GET
+headers:
+  Accept: application/json
+description: Get the WhatsApp socket connection status
+settings: {}
+order: 1000

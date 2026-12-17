@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/social/pin"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "jid": "6281234567890@s.whatsapp.net",
+      "key": {
+        "remoteJid": "6281234567890@s.whatsapp.net",
+        "id": "MESSAGE_ID",
+        "fromMe": true
+      },
+      "durationSeconds": 86400
+    }
+description: |-
+  Pin a message in a chat
+  Body fields (JSON):
+  - `jid` [required, string] WhatsApp JID (user or group)
+  - `key` [required, object]
+  - `key.remoteJid` [required, string]
+  - `key.id` [required, string]
+  - `key.fromMe` [required, boolean]
+  - `key.participant` [optional, string]
+  - `durationSeconds` [optional]
+  Errors: 422: Validation error; 500: Failed to pin message; 503: WhatsApp socket not connected.
+settings: {}
+order: 6000

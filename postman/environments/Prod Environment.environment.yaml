@@ -1,0 +1,6 @@
+name: Prod Environment
+values:
+- key: baseUrl
+  value: ""
+- key: apiVersion
+  value: v1

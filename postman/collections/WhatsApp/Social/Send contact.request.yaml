@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/social/contact"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "jid": "6281234567890@s.whatsapp.net",
+      "contacts": [
+        { "displayName": "John Doe", "vcard": "BEGIN:VCARD\nVERSION:3.0\nFN:John Doe\nTEL;type=CELL:+6281234567890\nEND:VCARD" }
+      ],
+      "displayName": "John Doe"
+    }
+description: |-
+  Send one or more contact cards
+  Body fields (JSON):
+  - `jid` [required, string] WhatsApp JID (user or group)
+  - `contacts` [required, array, min:1] Array of proto.Message.IContactMessage (vCard) objects
+  - `displayName` [optional, string]
+  Errors: 422: Validation error; 500: Failed to send contact; 503: WhatsApp socket not connected.
+settings: {}
+order: 4000

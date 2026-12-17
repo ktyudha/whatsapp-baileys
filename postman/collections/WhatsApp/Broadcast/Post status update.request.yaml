@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/broadcast/status"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "text": "Hello everyone!",
+      "statusJidList": ["6281234567890@s.whatsapp.net"],
+      "backgroundColor": "#25D366",
+      "font": 1
+    }
+description: |-
+  Post a text status update
+  Body fields (JSON):
+  - `text` [required, string, min:1]
+  - `statusJidList` [required, array, min:1]
+  - `backgroundColor` [optional, string]
+  - `font` [optional, integer]
+  Errors: 422: Validation error; 500: Failed to post status; 503: WhatsApp socket not connected.
+settings: {}
+order: 1000

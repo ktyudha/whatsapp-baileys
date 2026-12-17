@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/privacy/disappearing-mode"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "durationSeconds": 604800
+    }
+description: |-
+  Update default disappearing messages duration for new chats
+  Body fields (JSON):
+  - `durationSeconds` [required, integer, min:0]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 13000

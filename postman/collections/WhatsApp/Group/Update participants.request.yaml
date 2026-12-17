@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups/:jid/participants"
+method: POST
+headers:
+  Accept: application/json
+pathVariables:
+- key: jid
+  value: 120000000000000000@g.us
+  description: "[required, string] WhatsApp JID (user or group)"
+body:
+  type: json
+  content: |-
+    {
+      "participants": ["6281234567890@s.whatsapp.net"],
+      "action": "add"
+    }
+description: |-
+  Add, remove, promote or demote group participants
+  Body fields (JSON):
+  - `participants` [required, array, min:1]
+  - `action` [required, string, in:add,remove,promote,demote,modify]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 6000

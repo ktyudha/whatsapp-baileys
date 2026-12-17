@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups/invite-info/:code"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+- key: code
+  value: INVITE_CODE
+  description: "[required, string]"
+description: |-
+  Get info about a group invite code
+  Errors: 404: Invite info not found; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 4000

@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/social/location"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "jid": "6281234567890@s.whatsapp.net",
+      "latitude": -6.200000,
+      "longitude": 106.816666
+    }
+description: |-
+  Send a location message
+  Body fields (JSON):
+  - `jid` [required, string] WhatsApp JID (user or group)
+  - `latitude` [required, number]
+  - `longitude` [required, number]
+  Errors: 422: Validation error; 500: Failed to send location; 503: WhatsApp socket not connected.
+settings: {}
+order: 3000

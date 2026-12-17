@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/chat/presence"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "jid": "6281234567890@s.whatsapp.net",
+      "presence": "composing"
+    }
+description: |-
+  Update presence (typing/recording/online) shown to a chat
+  Body fields (JSON):
+  - `jid` [required, string] WhatsApp JID (user or group)
+  - `presence` [required, string, in:unavailable,available,composing,recording,paused]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 7000

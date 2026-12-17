@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups/:jid/invite-link"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+- key: jid
+  value: 120000000000000000@g.us
+  description: "[required, string] WhatsApp JID (user or group)"
+description: |-
+  Get a group's invite link
+  Errors: 500: Failed to get group invite link; 503: WhatsApp socket not connected.
+settings: {}
+order: 13000

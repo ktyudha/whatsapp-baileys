@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/social/react/remove"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "jid": "6281234567890@s.whatsapp.net",
+      "key": {
+        "remoteJid": "6281234567890@s.whatsapp.net",
+        "id": "MESSAGE_ID",
+        "fromMe": false
+      }
+    }
+description: |-
+  Remove a reaction from a message
+  Body fields (JSON):
+  - `jid` [required, string] WhatsApp JID (user or group)
+  - `key` [required, object]
+  - `key.remoteJid` [required, string]
+  - `key.id` [required, string]
+  - `key.fromMe` [required, boolean]
+  - `key.participant` [optional, string]
+  Errors: 422: Validation error; 500: Failed to remove reaction; 503: WhatsApp socket not connected.
+settings: {}
+order: 2000

@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups/:jid/ephemeral"
+method: PATCH
+headers:
+  Accept: application/json
+pathVariables:
+- key: jid
+  value: 120000000000000000@g.us
+  description: "[required, string] WhatsApp JID (user or group)"
+body:
+  type: json
+  content: |-
+    {
+      "expirationSeconds": 604800
+    }
+description: |-
+  Update disappearing messages duration
+  Body fields (JSON):
+  - `expirationSeconds` [required, integer, min:0]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 11000

@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/calls/reject"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "id": "CALL_ID",
+      "from": "6281234567890@s.whatsapp.net"
+    }
+description: |-
+  Reject an incoming call
+  Body fields (JSON):
+  - `id` [required, string] Call ID from the `call` event
+  - `from` [required, string]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 1000

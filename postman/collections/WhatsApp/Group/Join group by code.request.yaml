@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups/join"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "code": "INVITE_CODE"
+    }
+description: |-
+  Join a group using an invite code
+  Body fields (JSON):
+  - `code` [required, string, min:1]
+  Errors: 422: Validation error; 500: Failed to join group; 503: WhatsApp socket not connected.
+settings: {}
+order: 3000

@@ -1,0 +1,37 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/media/video"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+  - type: text
+    key: jid
+    value: 6281234567890@s.whatsapp.net
+    description: "[required, string] target JID (user or group)"
+  - type: file
+    key: file
+    src: ""
+    description: "[required unless url (JSON), file] media file to upload (alternatively send JSON body with `url`)"
+  - type: text
+    key: caption
+    value: ""
+    disabled: true
+    description: "[optional, string] caption shown under the media"
+  - type: text
+    key: fileName
+    value: ""
+    disabled: true
+    description: "[optional, string] file name shown to the recipient"
+  - type: text
+    key: mimetype
+    value: ""
+    disabled: true
+    description: "[optional, string] override detected mimetype"
+description: |-
+  Send a video. Body is either multipart/form-data (jid, file, caption?, fileName?, mimetype?) or application/json (jid, url, caption?, fileName?, mimetype?).
+  Also accepts a JSON body with `url` instead of `file`: {"jid": "...", "url": "https://..."}.
+  Errors: 400: Missing jid and url/file; 500: Failed to send video; 503: WhatsApp socket not connected.
+settings: {}
+order: 2000

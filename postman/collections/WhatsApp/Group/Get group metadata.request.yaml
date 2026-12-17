@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups/:jid"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+- key: jid
+  value: 120000000000000000@g.us
+  description: "[required, string] WhatsApp JID (user or group)"
+description: |-
+  Get a group's metadata
+  Errors: 404: Group not found; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 5000

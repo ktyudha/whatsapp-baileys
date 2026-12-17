@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups/:jid/join-requests"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+- key: jid
+  value: 120000000000000000@g.us
+  description: "[required, string] WhatsApp JID (user or group)"
+description: |-
+  List pending join requests
+  Errors: 500: Failed to list join requests; 503: WhatsApp socket not connected.
+settings: {}
+order: 15000

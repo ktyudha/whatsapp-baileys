@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/social/group-invite"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "jid": "6281234567890@s.whatsapp.net",
+      "groupInvite": {
+        "inviteCode": "INVITE_CODE",
+        "inviteExpiration": 0,
+        "groupJid": "120000000000000000@g.us",
+        "groupName": "Group Name"
+      }
+    }
+description: |-
+  Send a group invite message
+  Body fields (JSON):
+  - `jid` [required, string] WhatsApp JID (user or group)
+  - `groupInvite` [nullable] GroupInviteInfo (from getGroupInviteLink/getGroupInviteInfo)
+  Errors: 422: Validation error; 500: Failed to send group invite; 503: WhatsApp socket not connected.
+settings: {}
+order: 5000

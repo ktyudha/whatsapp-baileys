@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/privacy/messages"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "value": "contacts"
+    }
+description: |-
+  Update who can message you
+  Body fields (JSON):
+  - `value` [required, string, in:all,contacts]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 12000

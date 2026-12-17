@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups"
+method: GET
+headers:
+  Accept: application/json
+description: |-
+  List all groups the bot participates in
+  Errors: 500: Failed to fetch participating groups; 503: WhatsApp socket not connected.
+settings: {}
+order: 2000

@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/privacy/settings"
+method: GET
+headers:
+  Accept: application/json
+description: |-
+  Get current privacy settings
+  Errors: 500: Failed to fetch privacy settings; 503: WhatsApp socket not connected.
+settings: {}
+order: 3000

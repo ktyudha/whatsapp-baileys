@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/messages/poll"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "jid": "6281234567890@s.whatsapp.net",
+      "poll": {
+        "name": "Favorite color?",
+        "values": ["Red", "Blue", "Green"],
+        "selectableCount": 1
+      }
+    }
+description: |-
+  Send a poll message
+  Body fields (JSON):
+  - `jid` [required, string]
+  - `poll` [required, object]
+  - `poll.name` [required, string]
+  - `poll.values` [required, array, min:1]
+  - `poll.selectableCount` [optional, integer, min:1]
+  Errors: 422: Validation error; 500: Failed to send poll; 503: WhatsApp socket not connected.
+settings: {}
+order: 4000

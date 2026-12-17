@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups/:jid/member-add-mode"
+method: PATCH
+headers:
+  Accept: application/json
+pathVariables:
+- key: jid
+  value: 120000000000000000@g.us
+  description: "[required, string] WhatsApp JID (user or group)"
+body:
+  type: json
+  content: |-
+    {
+      "mode": "admin_add"
+    }
+description: |-
+  Update who can add new members
+  Body fields (JSON):
+  - `mode` [required, string, in:admin_add,all_member_add]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 10000

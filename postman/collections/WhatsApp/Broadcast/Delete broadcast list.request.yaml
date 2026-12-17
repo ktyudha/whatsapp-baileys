@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/broadcast/list/:jid"
+method: DELETE
+headers:
+  Accept: application/json
+pathVariables:
+- key: jid
+  value: BROADCAST_ID@broadcast
+  description: "[required, string] WhatsApp JID (user or group)"
+description: |-
+  Delete a broadcast list
+  Errors: 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 3000

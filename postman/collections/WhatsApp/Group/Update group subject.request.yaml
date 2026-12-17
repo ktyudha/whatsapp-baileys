@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups/:jid/subject"
+method: PATCH
+headers:
+  Accept: application/json
+pathVariables:
+- key: jid
+  value: 120000000000000000@g.us
+  description: "[required, string] WhatsApp JID (user or group)"
+body:
+  type: json
+  content: |-
+    {
+      "subject": "New Group Name"
+    }
+description: |-
+  Update a group's subject (name)
+  Body fields (JSON):
+  - `subject` [required, string, min:1]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 7000

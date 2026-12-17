@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/groups/:jid/setting"
+method: PATCH
+headers:
+  Accept: application/json
+pathVariables:
+- key: jid
+  value: 120000000000000000@g.us
+  description: "[required, string] WhatsApp JID (user or group)"
+body:
+  type: json
+  content: |-
+    {
+      "setting": "announcement"
+    }
+description: |-
+  Update who can send messages / edit group info
+  Body fields (JSON):
+  - `setting` [required, string, in:announcement,not_announcement,locked,unlocked]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 9000

@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/chat/read"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "keys": [
+        {
+          "remoteJid": "6281234567890@s.whatsapp.net",
+          "id": "MESSAGE_ID",
+          "fromMe": false
+        }
+      ]
+    }
+description: |-
+  Mark messages as read
+  Body fields (JSON):
+  - `keys` [required, array, min:1]
+  - `keys.*.remoteJid` [required, string]
+  - `keys.*.id` [required, string]
+  - `keys.*.fromMe` [required, boolean]
+  - `keys.*.participant` [optional, string]
+  Errors: 422: Validation error; 500: Internal error; 503: WhatsApp socket not connected.
+settings: {}
+order: 1000

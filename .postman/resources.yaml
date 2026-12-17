@@ -1,0 +1,10 @@
+cloudResources:
+  collections:
+    ../postman/collections/WhatsApp: 60740015-97f32830-5788-42e0-b86b-3f7225523718
+  environments:
+    ../postman/environments/Local Environment.environment.yaml: 60740015-d5622007-6d16-4f2f-a782-e2f890e53429
+    ../postman/environments/Prod Environment.environment.yaml: 60740015-6c33f9fd-a62a-4c23-8807-f7999459e0d2
+  globals:
+    ../postman/globals/workspace.globals.yaml: 1896db36-71e3-454a-8c20-69955e6066aa
+workspace:
+  id: c54c7157-8d21-4e41-9613-64827b0d704c
