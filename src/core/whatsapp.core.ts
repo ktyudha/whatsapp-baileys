@@ -38,10 +38,41 @@ async function getVersion() {
   return version;
 }
 
+let currentSock: WASocket | undefined;
+let connecting = false;
+
+function closeSocket(sock: WASocket | undefined) {
+  if (!sock) return;
+
+  try {
+    sock.ev.removeAllListeners("connection.update");
+    sock.ev.removeAllListeners("messages.upsert");
+    sock.ev.removeAllListeners("creds.update");
+    sock.ev.removeAllListeners("groups.update");
+    sock.ev.removeAllListeners("group-participants.update");
+    sock.ev.removeAllListeners("presence.update");
+    sock.ev.removeAllListeners("call");
+    sock.ev.removeAllListeners("messages.update");
+    sock.end(undefined);
+  } catch (err) {
+    log.debug("WhatsApp: error while closing old socket", { err });
+  }
+}
+
 export default async function createWhatsApp(
   events: WhatsAppEvents,
 ): Promise<WASocket | undefined> {
+  // Prevent two sockets for the same session (causes 440 connectionReplaced)
+  if (connecting) {
+    log.debug("WhatsApp: connect already in progress, skipping");
+    return currentSock;
+  }
+  connecting = true;
+
   try {
+    closeSocket(currentSock);
+    currentSock = undefined;
+
     const { state, saveCreds } = await loadSession();
     const version = await getVersion();
 
@@ -70,6 +101,7 @@ export default async function createWhatsApp(
       reconnect: () => createWhatsApp(events),
     });
 
+    currentSock = sock;
     setActiveSocket(sock);
 
     log.info("WhatsApp: socket initialized", {
@@ -80,6 +112,9 @@ export default async function createWhatsApp(
 
     return sock;
   } catch (error) {
-    log.error("WhatsApp: failed to initialize socket", { err: error });
+    log.error("WhatsApp: failed to initialize socket, retrying", { err: error });
+    setTimeout(() => createWhatsApp(events), env.WA_RECONNECT_DELAY_MS);
+  } finally {
+    connecting = false;
   }
 }

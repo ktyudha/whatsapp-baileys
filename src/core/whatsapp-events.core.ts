@@ -3,7 +3,7 @@ import type { WASocket } from "@whiskeysockets/baileys";
 import type { WhatsAppContext } from "@core/whatsapp.core";
 import { cacheMessages, refreshGroupMetadata } from "@core/whatsapp-cache.core";
 import env from "@/config/env.config";
-import { handleDisconnect } from "@services/whatsapp/authentication/disconnect.service";
+import { handleDisconnect, resetReconnectAttempts } from "@services/whatsapp/authentication/disconnect.service";
 import { handlePairingCode } from "@services/whatsapp/authentication/pairing-code.service";
 import { handleQrCode } from "@services/whatsapp/authentication/qrcode.service";
 import { handleConnectionOpen } from "@services/whatsapp/authentication/session-management.service";
@@ -24,7 +24,10 @@ export default function whatsappEvents(sock: WASocket, ctx: WhatsAppContext) {
       }
     }
 
-    if (connection === "open") handleConnectionOpen(sock);
+    if (connection === "open") {
+      resetReconnectAttempts();
+      handleConnectionOpen(sock);
+    }
     if (connection === "close") handleDisconnect(lastDisconnect?.error, ctx.reconnect);
   });
 
