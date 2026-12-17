@@ -1,4 +1,4 @@
-import { mkdir, readdir, rename } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { useMultiFileAuthState, type WASocket } from "@whiskeysockets/baileys";
 
@@ -11,21 +11,41 @@ export async function loadSession() {
   return useMultiFileAuthState(env.WA_AUTH_DIR);
 }
 
+async function isRegistered(dir: string) {
+  try {
+    const creds = JSON.parse(await readFile(join(dir, "creds.json"), "utf8"));
+    return creds?.registered === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function clearSession() {
-  // The auth dir is a Docker bind mount (cannot be renamed/removed itself), so move
-  // its files into a backup subfolder instead of deleting: a wrongly-invalidated
-  // session can then be restored by copying the files back.
+  // The auth dir is a Docker bind mount (cannot be renamed/removed itself), so we
+  // only ever touch its contents.
   const dir = env.WA_AUTH_DIR;
+  const registered = await isRegistered(dir);
   const backupName = `_backup-${Date.now()}`;
 
-  await mkdir(join(dir, backupName), { recursive: true });
+  if (registered) {
+    // A real (paired) session: move aside instead of deleting, so a
+    // wrongly-invalidated session can be restored by copying the files back.
+    await mkdir(join(dir, backupName), { recursive: true });
+  }
 
   for (const name of await readdir(dir)) {
     if (name.startsWith("_backup-")) continue;
-    await rename(join(dir, name), join(dir, backupName, name));
+
+    if (registered) await rename(join(dir, name), join(dir, backupName, name));
+    else await rm(join(dir, name), { recursive: true, force: true });
   }
 
-  log.warn("WhatsApp: session cleared (backup kept)", { authDir: dir, backup: backupName });
+  log.warn(
+    registered
+      ? "WhatsApp: session cleared (backup kept)"
+      : "WhatsApp: unpaired session discarded (nothing worth backing up)",
+    { authDir: dir, ...(registered && { backup: backupName }) },
+  );
 }
 
 export function handleConnectionOpen(sock: WASocket) {

@@ -38,6 +38,17 @@ export async function handleDisconnect(
 
   setActiveSocket(undefined);
 
+  // Pairing code/QR was never completed. Baileys has already stored half-paired creds
+  // (`me` set, not registered); reconnecting with them makes WhatsApp answer 401, which
+  // looks like a logout. Discard them and start a fresh pairing, with backoff so we
+  // do not hammer WhatsApp with pairing-code requests.
+  if (statusCode === DisconnectReason.timedOut && /QR refs attempts ended/i.test(error?.message ?? "")) {
+    const delay = backoffDelay();
+    log.warn(`WhatsApp: pairing not completed in time, new pairing in ${delay}ms`, meta);
+    await clearSession();
+    return reconnectAfter(delay, reconnect);
+  }
+
   switch (statusCode) {
     case DisconnectReason.loggedOut:
       // Only a real logout invalidates the session (backed up, not deleted)
