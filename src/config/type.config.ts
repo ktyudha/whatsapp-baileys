@@ -18,7 +18,8 @@ const jidListEnv = () =>
           .filter(Boolean) ?? [],
     );
 
-export const EnvSchema = z.object({
+export const EnvSchema = z
+  .object({
   APP_NAME: z.string().default("whatsapp-baileys"),
   NODE_ENV: z.string().default("development").readonly(),
   LOG_LEVEL: z.string().default("info"),
@@ -44,11 +45,6 @@ export const EnvSchema = z.object({
   WA_MESSAGE_CACHE_TTL_S: z.coerce.number().default(3600),
   WA_GROUP_CACHE_TTL_S: z.coerce.number().default(300),
 
-  // WHATSAPP - CHAT/MESSAGE STORE (feeds GET /chats and GET /chats/{jid}/messages)
-  WA_STORE_ENABLED: booleanEnv(true),
-  WA_STORE_MAX_MESSAGES_PER_CHAT: z.coerce.number().int().min(1).default(200),
-  WA_STORE_MAX_CHATS: z.coerce.number().int().min(1).default(500),
-
   // WHATSAPP - AUTO REPLY
   WA_AUTO_REPLY_ENABLED: booleanEnv(true),
   WA_AUTO_REPLY_MESSAGE: z.string().default("Hello from Baileys!"),
@@ -68,7 +64,27 @@ export const EnvSchema = z.object({
   // WHATSAPP - COMMANDS
   WA_COMMAND_PREFIX: z.string().default("!"),
   WA_COMMAND_ADMIN_JIDS: jidListEnv(),
-});
+
+  // WEBHOOK (chat history is pushed to core-hub; empty URL disables it)
+  WEBHOOK_URL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || undefined)
+    .pipe(z.url().optional()),
+  WEBHOOK_SECRET: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined),
+  WEBHOOK_TIMEOUT_MS: z.coerce.number().int().min(1).default(5000),
+  WEBHOOK_MAX_RETRIES: z.coerce.number().int().min(0).default(6),
+  WEBHOOK_QUEUE_MAX: z.coerce.number().int().min(1).default(5000),
+  })
+  .superRefine((env, ctx) => {
+    if (env.WEBHOOK_URL && !env.WEBHOOK_SECRET) {
+      ctx.addIssue({ code: "custom", path: ["WEBHOOK_SECRET"], message: "Required when WEBHOOK_URL is set" });
+    }
+  });
 
 export type Environment = z.infer<typeof EnvSchema>;
 export type ParseEnvParams = Record<string, string | undefined>;

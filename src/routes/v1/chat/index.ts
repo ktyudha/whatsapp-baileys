@@ -5,8 +5,6 @@ import { ChatRoutes } from "./chat.routes";
 const routes = new ChatRoutes();
 
 const router = createRouter()
-  .openapi(routes.list, chatController.list)
-  .openapi(routes.listMessages, chatController.listMessages)
   .openapi(routes.markRead, chatController.markRead)
   .openapi(routes.archive, chatController.archive)
   .openapi(routes.mute, chatController.mute)

@@ -4,7 +4,7 @@ import { useMultiFileAuthState, type WASocket } from "@whiskeysockets/baileys";
 
 import { log } from "@core/helpers/index.helper";
 import env from "@/config/env.config";
-import { clearMessageStore } from "@core/store";
+import { clearContactNames } from "@services/whatsapp/webhook/webhook-events.service";
 
 export async function loadSession() {
   log.debug("WhatsApp: loading session", { authDir: env.WA_AUTH_DIR });
@@ -22,7 +22,7 @@ async function isRegistered(dir: string) {
 }
 
 export async function clearSession() {
-  clearMessageStore();
+  clearContactNames();
 
   // The auth dir is a Docker bind mount (cannot be renamed/removed itself), so we
   // only ever touch its contents.
