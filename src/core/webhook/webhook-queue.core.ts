@@ -113,6 +113,8 @@ export class WebhookQueue {
             "X-Webhook-Signature": signWebhook(this.opts.secret, timestamp, item.body),
           },
           body: item.body,
+          // A redirect would turn the POST into a GET and surface as a misleading 405, so report it instead.
+          redirect: "manual",
           signal: AbortSignal.timeout(this.opts.timeoutMs),
         });
 
@@ -122,6 +124,10 @@ export class WebhookQueue {
         }
         retryable = response.status === 408 || response.status === 429 || response.status >= 500;
         reason = `HTTP ${response.status}`;
+
+        if (response.status >= 300 && response.status < 400) {
+          reason += `, redirected to ${response.headers.get("location") ?? "?"}: point WEBHOOK_URL at the final URL (e.g. https://)`;
+        }
       } catch (error) {
         reason = error instanceof Error ? error.name : "network error";
       }
