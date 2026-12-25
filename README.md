@@ -46,8 +46,26 @@ All environment variables are validated with Zod ([src/config/type.config.ts](sr
 - `WA_FORWARD_ENABLED` / `WA_FORWARD_SOURCE_WHITELIST` / `WA_FORWARD_TARGET_JIDS` — forward messages from specific chats to other chats
 - `WA_REDIRECT_GROUP_ID` — forward every private message into this group, with reply-routing back to the original sender
 - `WA_COMMAND_ADMIN_JIDS` — whitelist of JIDs allowed to run `!`-commands (empty disables all commands)
-- `WA_STORE_ENABLED` / `WA_STORE_MAX_MESSAGES_PER_CHAT` (default 200) / `WA_STORE_MAX_CHATS` (default 500) — bounded in-memory store that feeds `GET /api/v1/chats` and `GET /api/v1/chats/{jid}/messages`. Nothing is written to disk: it is lost on restart and cleared on logout/session reset, and only holds messages seen since the service started or delivered by WhatsApp history sync after pairing. Text/metadata only, no media
+- `WEBHOOK_URL` / `WEBHOOK_SECRET` (required when the URL is set) / `WEBHOOK_TIMEOUT_MS` (5000) / `WEBHOOK_MAX_RETRIES` (6) / `WEBHOOK_QUEUE_MAX` (5000) — push chat history to core-hub, see [Webhook](#webhook). Empty `WEBHOOK_URL` disables it
 - `WA_REJECT_CALLS` — auto-reject incoming voice/video calls with a text reply; call outcomes are reported to `WA_REDIRECT_GROUP_ID` when set
+
+## Webhook
+
+This service keeps no chat history. When `WEBHOOK_URL` is set, WhatsApp events are POSTed to it as JSON so a receiver (core-hub, Postgres) can store them.
+
+Headers: `X-Webhook-Id` (uuid, same on retries), `X-Webhook-Timestamp` (unix seconds, refreshed per attempt), `X-Webhook-Signature` (lowercase hex HMAC-SHA256 of `${timestamp}.${rawBody}` with `WEBHOOK_SECRET`). Body: `{ "id", "event", "occurredAt", "data" }`.
+
+| event | data |
+| --- | --- |
+| `message.upsert` | `id, jid, fromMe, senderJid, pushName, type, text, caption, fileName, mimetype, status, timestamp, quotedId, isNew` (incoming and outgoing; may repeat for the same id, so upsert) |
+| `message.status` | `id, jid, status, timestamp` (own messages only) |
+| `chat.upsert` | `jid, name, isGroup, unreadCount, updatedAt` |
+| `chat.delete` / `chat.read` | `jid` |
+| `contact.update` | `jid, name` |
+
+Delivery: a single in-process FIFO worker (rough ordering), 2xx = success, 408/429/5xx/network errors retry with exponential backoff + jitter (1s..60s, up to `WEBHOOK_MAX_RETRIES`), other 4xx are dropped, and exhausted events are dropped with a warning (no secrets or message text are logged). When more than `WEBHOOK_QUEUE_MAX` events are waiting, the oldest is dropped.
+
+**The queue is in memory:** events still pending (for example while core-hub is down) are lost if this service restarts. Receivers must be idempotent and tolerate out-of-order events.
 
 ## Architecture
 

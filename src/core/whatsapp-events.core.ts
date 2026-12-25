@@ -3,13 +3,14 @@ import type { WASocket } from "@whiskeysockets/baileys";
 import type { WhatsAppContext } from "@core/whatsapp.core";
 import { cacheMessages, refreshGroupMetadata } from "@core/whatsapp-cache.core";
 import {
-  storeChats,
-  storeChatsDeleted,
-  storeContacts,
-  storeHistory,
-  storeMessageUpdates,
-  storeUpsert,
-} from "@services/whatsapp/store/store-sync.service";
+  emitChatsDeleted,
+  emitChatsUpdated,
+  emitChatsUpserted,
+  emitContacts,
+  emitHistory,
+  emitMessageUpdates,
+  emitUpsert,
+} from "@services/whatsapp/webhook/webhook-events.service";
 import env from "@/config/env.config";
 import { handleDisconnect, resetReconnectAttempts } from "@services/whatsapp/authentication/disconnect.service";
 import { connectionState } from "@core/connection-state.core";
@@ -49,7 +50,7 @@ export default function whatsappEvents(sock: WASocket, ctx: WhatsAppContext) {
 
   sock.ev.on("messages.upsert", (event) => {
     cacheMessages(event);
-    storeUpsert(event);
+    emitUpsert(event);
     handleIncomingMessages(sock, event);
   });
 
@@ -64,14 +65,14 @@ export default function whatsappEvents(sock: WASocket, ctx: WhatsAppContext) {
   sock.ev.on("call", (calls) => handleIncomingCalls(sock, calls));
 
   sock.ev.on("messages.update", (updates) => {
-    storeMessageUpdates(updates);
+    emitMessageUpdates(updates);
     handlePollVoteUpdates(sock, updates);
   });
 
-  sock.ev.on("chats.upsert", storeChats);
-  sock.ev.on("chats.update", storeChats);
-  sock.ev.on("chats.delete", storeChatsDeleted);
-  sock.ev.on("contacts.upsert", storeContacts);
-  sock.ev.on("contacts.update", (updates) => storeContacts(updates as Parameters<typeof storeContacts>[0]));
-  sock.ev.on("messaging-history.set", storeHistory);
+  sock.ev.on("chats.upsert", emitChatsUpserted);
+  sock.ev.on("chats.update", emitChatsUpdated);
+  sock.ev.on("chats.delete", emitChatsDeleted);
+  sock.ev.on("contacts.upsert", emitContacts);
+  sock.ev.on("contacts.update", (updates) => emitContacts(updates as Parameters<typeof emitContacts>[0]));
+  sock.ev.on("messaging-history.set", emitHistory);
 }

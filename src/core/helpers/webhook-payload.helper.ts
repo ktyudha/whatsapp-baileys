@@ -2,7 +2,7 @@ import { jidNormalizedUser, normalizeMessageContent, proto } from "@whiskeysocke
 import type { WAMessage } from "@whiskeysockets/baileys";
 
 import { getJidType } from "./jid.helper";
-import type { MessageStatus, StoredMessage, StoredMessageType } from "@core/store/store.types";
+import type { MessageStatus, MessageType, MessageUpsertData } from "@core/webhook/webhook.types";
 
 type LongLike = number | { toNumber(): number } | null | undefined;
 
@@ -43,7 +43,7 @@ export function mapStatus(status: number | null | undefined): MessageStatus | nu
 const IGNORED = ["protocolMessage", "reactionMessage", "senderKeyDistributionMessage", "pollUpdateMessage"] as const;
 
 /** Returns undefined for messages that are not conversation content (reactions, protocol, empty stubs). */
-export function toStoredMessage(message: WAMessage): StoredMessage | undefined {
+export function toMessageUpsert(message: WAMessage, isNew: boolean): MessageUpsertData | undefined {
   const id = message.key.id;
   const jid = resolveChatJid(message);
   const content = normalizeMessageContent(message.message);
@@ -52,7 +52,7 @@ export function toStoredMessage(message: WAMessage): StoredMessage | undefined {
   if (jid === "status@broadcast") return undefined;
   if (IGNORED.some((key) => content[key])) return undefined;
 
-  let type: StoredMessageType = "other";
+  let type: MessageType = "other";
   let text: string | null = null;
   let caption: string | null = null;
   let fileName: string | null = null;
@@ -113,7 +113,8 @@ export function toStoredMessage(message: WAMessage): StoredMessage | undefined {
     fileName,
     mimetype,
     status: fromMe ? (mapStatus(message.status) ?? "pending") : null,
-    timestamp: (toNumber(message.messageTimestamp) ?? Math.floor(Date.now() / 1000)) * 1000,
+    timestamp: new Date((toNumber(message.messageTimestamp) ?? Math.floor(Date.now() / 1000)) * 1000).toISOString(),
     quotedId: contextInfo?.stanzaId ?? null,
+    isNew,
   };
 }
