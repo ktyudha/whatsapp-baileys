@@ -34,7 +34,8 @@ export async function clearSession() {
   }
 
   for (const name of await readdir(dir)) {
-    if (name.startsWith("_backup-")) continue;
+    // The chat store lives on the same volume but is not session state.
+    if (name.startsWith("_backup-") || name.startsWith("store.sqlite")) continue;
 
     if (registered) await rename(join(dir, name), join(dir, backupName, name));
     else await rm(join(dir, name), { recursive: true, force: true });

@@ -44,6 +44,11 @@ export const EnvSchema = z.object({
   WA_MESSAGE_CACHE_TTL_S: z.coerce.number().default(3600),
   WA_GROUP_CACHE_TTL_S: z.coerce.number().default(300),
 
+  // WHATSAPP - CHAT/MESSAGE STORE (feeds GET /chats and GET /chats/{jid}/messages)
+  WA_STORE_ENABLED: booleanEnv(true),
+  WA_STORE_PATH: z.string().optional(),
+  WA_STORE_MAX_MESSAGES_PER_CHAT: z.coerce.number().int().min(1).default(500),
+
   // WHATSAPP - AUTO REPLY
   WA_AUTO_REPLY_ENABLED: booleanEnv(true),
   WA_AUTO_REPLY_MESSAGE: z.string().default("Hello from Baileys!"),

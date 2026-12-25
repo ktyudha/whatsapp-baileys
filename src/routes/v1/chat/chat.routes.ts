@@ -3,7 +3,12 @@ import { createRoute } from "@hono/zod-openapi";
 import jsonContentRequired from "@core/helpers/json-content-required.helper";
 import {
   archiveChatSchema,
+  chatJidParamsSchema,
   deleteChatSchema,
+  listChatMessagesQuerySchema,
+  listChatMessagesSuccessResponse,
+  listChatsQuerySchema,
+  listChatsSuccessResponse,
   markReadSchema,
   muteChatSchema,
   pinChatSchema,
@@ -14,6 +19,34 @@ import { nullSuccessResponse } from "@core/schemas/common.schema";
 import { BaseRoutes } from "@routes/base.route";
 
 export class ChatRoutes extends BaseRoutes {
+  list = createRoute({
+    tags: ["Chat"],
+    description: "List conversations from the local store, newest activity first",
+    path: "/chats",
+    method: "get",
+    request: { query: listChatsQuerySchema },
+    responses: {
+      200: this.successResponse(listChatsSuccessResponse, "Chats retrieved"),
+      422: this.errorResponse("Validation error"),
+      500: this.errorResponse("Internal error"),
+      503: this.errorResponse("Chat store unavailable"),
+    },
+  });
+
+  listMessages = createRoute({
+    tags: ["Chat"],
+    description: "List stored messages of one chat, newest first",
+    path: "/chats/{jid}/messages",
+    method: "get",
+    request: { params: chatJidParamsSchema, query: listChatMessagesQuerySchema },
+    responses: {
+      200: this.successResponse(listChatMessagesSuccessResponse, "Messages retrieved"),
+      422: this.errorResponse("Validation error"),
+      500: this.errorResponse("Internal error"),
+      503: this.errorResponse("Chat store unavailable"),
+    },
+  });
+
   markRead = createRoute({
     tags: ["Chat"],
     description: "Mark messages as read",
@@ -120,3 +153,5 @@ export type PinChatRoute = typeof ChatRoutes.prototype.pin;
 export type DeleteChatRoute = typeof ChatRoutes.prototype.delete;
 export type SubscribePresenceRoute = typeof ChatRoutes.prototype.subscribePresence;
 export type SendPresenceRoute = typeof ChatRoutes.prototype.sendPresence;
+export type ListChatsRoute = typeof ChatRoutes.prototype.list;
+export type ListChatMessagesRoute = typeof ChatRoutes.prototype.listMessages;
