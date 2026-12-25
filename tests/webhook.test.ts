@@ -118,6 +118,24 @@ describe("WebhookQueue", () => {
     expect(warns).toHaveLength(1);
   });
 
+  test("a redirect is not followed and is reported with its target", async () => {
+    const seen: (RequestRedirect | undefined)[] = [];
+    const { queue, calls, warns } = setup([200], {
+      fetch: (async (_url: string, init: RequestInit) => {
+        seen.push(init.redirect);
+
+        return new Response(null, { status: 301, headers: { location: "https://hub.test/hook" } });
+      }) as unknown as typeof fetch,
+    });
+    queue.emit("chat.read", data);
+    await queue.idle();
+
+    expect(seen).toEqual(["manual"]);
+    expect(calls).toHaveLength(0);
+    expect(warns).toHaveLength(1);
+    expect(String(warns[0]!.meta?.reason)).toContain("redirected to https://hub.test/hook");
+  });
+
   test("408 is retried", async () => {
     const { queue, calls } = setup([408, 200]);
     queue.emit("chat.read", data);
