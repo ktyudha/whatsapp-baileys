@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/connection/reconnect"
+method: POST
+headers:
+  Accept: application/json
+description: Restart the socket without logging out
+settings: {}
+order: 4000

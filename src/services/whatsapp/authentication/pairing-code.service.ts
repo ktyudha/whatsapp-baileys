@@ -1,5 +1,6 @@
 import type { WASocket } from "@whiskeysockets/baileys";
 
+import { connectionState } from "@core/connection-state.core";
 import { log } from "@core/helpers/index.helper";
 
 const requestedSockets = new WeakSet<WASocket>();
@@ -11,6 +12,7 @@ export async function handlePairingCode(sock: WASocket, phoneNumber: string) {
 
   try {
     const code = await sock.requestPairingCode(phoneNumber);
+    connectionState.setPairingCode(code);
 
     log.info(`WhatsApp: pairing code for ${phoneNumber} is ${code}`);
   } catch (error) {
@@ -21,4 +23,11 @@ export async function handlePairingCode(sock: WASocket, phoneNumber: string) {
       err: error,
     });
   }
+}
+
+export async function requestPairingCodeFor(sock: WASocket, phoneNumber: string) {
+  const code = await sock.requestPairingCode(phoneNumber);
+  connectionState.setPairingCode(code);
+
+  return code;
 }

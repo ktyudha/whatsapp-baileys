@@ -12,6 +12,8 @@ import {
 } from "@services/whatsapp/store/store-sync.service";
 import env from "@/config/env.config";
 import { handleDisconnect, resetReconnectAttempts } from "@services/whatsapp/authentication/disconnect.service";
+import { connectionState } from "@core/connection-state.core";
+import { setReconnect } from "@core/whatsapp-socket.core";
 import { handlePairingCode } from "@services/whatsapp/authentication/pairing-code.service";
 import { handleQrCode } from "@services/whatsapp/authentication/qrcode.service";
 import { handleConnectionOpen } from "@services/whatsapp/authentication/session-management.service";
@@ -23,7 +25,13 @@ import { handlePollVoteUpdates } from "@services/whatsapp/message/poll-message.s
 export default function whatsappEvents(sock: WASocket, ctx: WhatsAppContext) {
   sock.ev.on("creds.update", ctx.saveCreds);
 
+  setReconnect(ctx.reconnect);
+  connectionState.reset();
+
   sock.ev.on("connection.update", ({ connection, lastDisconnect, qr }) => {
+    connectionState.update({ connection, lastDisconnect, qr });
+    if (connection === "open" && sock.user) connectionState.setMe({ jid: sock.user.id, name: sock.user.name });
+
     if (qr) {
       if (env.WA_PAIRING_NUMBER) {
         handlePairingCode(sock, env.WA_PAIRING_NUMBER);
