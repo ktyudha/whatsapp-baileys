@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/connection/logout"
+method: POST
+headers:
+  Accept: application/json
+description: Log out the device, clear the session (chat store kept) and restart for a fresh QR
+settings: {}
+order: 3000

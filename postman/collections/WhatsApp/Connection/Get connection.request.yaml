@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/connection"
+method: GET
+headers:
+  Accept: application/json
+description: Link state, plus QR (raw and PNG data URL) while waiting for a scan
+settings: {}
+order: 1000

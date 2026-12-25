@@ -1,10 +1,13 @@
 import type { RouteHandler } from "@hono/zod-openapi";
 import type { WAMessageKey } from "@whiskeysockets/baileys";
 
-import { ok, withSocket } from "@core/helpers/index.helper";
+import { fail, log, ok, toWhatsAppJid, withSocket } from "@core/helpers/index.helper";
+import { getMessageStore } from "@core/store";
 import type {
   ArchiveChatRoute,
   DeleteChatRoute,
+  ListChatMessagesRoute,
+  ListChatsRoute,
   MarkReadRoute,
   MuteChatRoute,
   PinChatRoute,
@@ -75,3 +78,62 @@ export const sendPresence: RouteHandler<SendPresenceRoute> = withSocket(async (c
 
   return ok(c, null, "Presence updated");
 });
+
+const iso = (ms: number) => new Date(ms).toISOString();
+
+export const list: RouteHandler<ListChatsRoute> = async (c) => {
+  const store = getMessageStore();
+  if (!store) return fail(c, "Chat store is unavailable", 503, "STORE_UNAVAILABLE");
+
+  try {
+    const { search, limit, page } = c.req.valid("query");
+    const { items, total } = store.listChats({ search, limit, page });
+
+    return c.json(
+      {
+        success: true as const,
+        message: "Chats retrieved",
+        data: items.map((chat) => ({
+          ...chat,
+          lastMessage: chat.lastMessage && { ...chat.lastMessage, timestamp: iso(chat.lastMessage.timestamp) },
+          updatedAt: iso(chat.updatedAt),
+        })),
+        error: null,
+        total,
+        totalPages: Math.ceil(total / limit),
+        page,
+      },
+      200,
+    );
+  } catch (error) {
+    log.error("Store: failed to list chats", { err: error });
+
+    return fail(c, "Failed to list chats", 500, "INTERNAL_ERROR");
+  }
+};
+
+export const listMessages: RouteHandler<ListChatMessagesRoute> = async (c) => {
+  const store = getMessageStore();
+  if (!store) return fail(c, "Chat store is unavailable", 503, "STORE_UNAVAILABLE");
+
+  try {
+    const { jid } = c.req.valid("param");
+    const { limit, before } = c.req.valid("query");
+    const { items, nextBefore } = store.listMessages(toWhatsAppJid(jid), { limit, before });
+
+    return c.json(
+      {
+        success: true as const,
+        message: "Messages retrieved",
+        data: items.map((message) => ({ ...message, timestamp: iso(message.timestamp) })),
+        error: null,
+        nextBefore,
+      },
+      200,
+    );
+  } catch (error) {
+    log.error("Store: failed to list messages", { err: error });
+
+    return fail(c, "Failed to list messages", 500, "INTERNAL_ERROR");
+  }
+};

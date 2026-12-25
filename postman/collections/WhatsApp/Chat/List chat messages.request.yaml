@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/chats/:jid/messages?limit=30"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+- key: jid
+  value: 6281234567890@s.whatsapp.net
+  description: "[required, string] WhatsApp JID (user or group)"
+queryParams:
+- key: limit
+  value: "30"
+  description: "[optional, integer] 1-100, default 30"
+- key: before
+  value: ""
+  description: "[optional, string] Message id to load older messages from (nextBefore of the previous page)"
+  disabled: true
+description: |-
+  List stored messages of one chat, newest first
+  Errors: 500: Internal error; 503: Chat store unavailable.
+settings: {}
+order: 9000

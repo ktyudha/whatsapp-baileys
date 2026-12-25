@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/{{apiVersion}}/connection/pairing-code"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "phone": "6281234567890"
+    }
+description: Request a pairing code for a phone number (digits with country code). 409 if already connected; 503 if the socket is not waiting for pairing.
+settings: {}
+order: 2000

@@ -1,10 +1,12 @@
 import type { WAMessageKey, WASocket } from "@whiskeysockets/baileys";
 
 import { log } from "@core/helpers/index.helper";
+import { storeChatRead } from "@services/whatsapp/store/store-sync.service";
 
 export async function markChatRead(sock: WASocket, keys: WAMessageKey[]) {
   try {
     await sock.readMessages(keys);
+    storeChatRead(keys);
 
     log.debug("WhatsApp: chat marked as read", { count: keys.length });
   } catch (error) {

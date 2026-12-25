@@ -7,6 +7,7 @@ import type {
 } from "@whiskeysockets/baileys";
 
 import { log } from "@core/helpers/index.helper";
+import { storeMessages } from "@services/whatsapp/store/store-sync.service";
 
 export async function sendMessage(
   sock: WASocket,
@@ -16,6 +17,9 @@ export async function sendMessage(
 ): Promise<WAMessage | undefined> {
   try {
     const message = await sock.sendMessage(jid, content, options);
+
+    // Baileys also emits messages.upsert for our own sends; saving is idempotent.
+    if (message) storeMessages([message]);
 
     log.info("WhatsApp: message sent", { jid, id: message?.key.id });
 
