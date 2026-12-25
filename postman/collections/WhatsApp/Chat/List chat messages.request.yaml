@@ -16,7 +16,7 @@ queryParams:
   description: "[optional, string] Message id to load older messages from (nextBefore of the previous page)"
   disabled: true
 description: |-
-  List stored messages of one chat, newest first
+  List messages of one chat, newest first. Kept in memory, lost on restart; only messages seen since the service started or delivered by WhatsApp history sync after pairing.
   Errors: 500: Internal error; 503: Chat store unavailable.
 settings: {}
 order: 9000

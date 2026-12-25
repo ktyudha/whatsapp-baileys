@@ -21,7 +21,7 @@ import { BaseRoutes } from "@routes/base.route";
 export class ChatRoutes extends BaseRoutes {
   list = createRoute({
     tags: ["Chat"],
-    description: "List conversations from the local store, newest activity first",
+    description: "List conversations, newest activity first. Kept in memory, lost on restart; only messages seen since the service started or delivered by WhatsApp history sync after pairing.",
     path: "/chats",
     method: "get",
     request: { query: listChatsQuerySchema },
@@ -35,7 +35,7 @@ export class ChatRoutes extends BaseRoutes {
 
   listMessages = createRoute({
     tags: ["Chat"],
-    description: "List stored messages of one chat, newest first",
+    description: "List messages of one chat, newest first. Kept in memory, lost on restart; only messages seen since the service started or delivered by WhatsApp history sync after pairing.",
     path: "/chats/{jid}/messages",
     method: "get",
     request: { params: chatJidParamsSchema, query: listChatMessagesQuerySchema },

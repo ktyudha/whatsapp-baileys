@@ -49,7 +49,7 @@ describe("MessageStore", () => {
     store.saveMessages(messages.flatMap((m) => toStoredMessage(m) ?? []));
 
   test("lists messages newest first and pages with before", () => {
-    const store = new MessageStore(":memory:", 500);
+    const store = new MessageStore(500, 500);
     save(store, ...[1, 2, 3, 4, 5].map((n) => msg({ id: `m${n}`, ts: 1000 + n })));
 
     const first = store.listMessages(PN, { limit: 2 });
@@ -67,13 +67,13 @@ describe("MessageStore", () => {
   });
 
   test("trims the oldest messages per chat", () => {
-    const store = new MessageStore(":memory:", 3);
+    const store = new MessageStore(3, 500);
     save(store, ...[1, 2, 3, 4, 5].map((n) => msg({ id: `m${n}`, ts: 1000 + n })));
     expect(store.listMessages(PN, { limit: 10 }).items.map((m) => m.id)).toEqual(["m5", "m4", "m3"]);
   });
 
   test("status only moves forward, except failed", () => {
-    const store = new MessageStore(":memory:", 500);
+    const store = new MessageStore(500, 500);
     save(store, msg({ id: "o1", fromMe: true }));
     store.updateStatus(PN, "o1", "read");
     store.updateStatus(PN, "o1", "delivered");
@@ -83,7 +83,7 @@ describe("MessageStore", () => {
   });
 
   test("lists chats by recent activity with names, unread, search and pages", () => {
-    const store = new MessageStore(":memory:", 500);
+    const store = new MessageStore(500, 500);
     store.upsertContact(PN, "Budi");
     store.upsertChat({ jid: GROUP, name: "Team", unread: 2 });
     store.saveMessages(toStoredMessage(msg({ id: "a", ts: 1000, message: { conversation: "lunch?" } })) ? [toStoredMessage(msg({ id: "a", ts: 1000, message: { conversation: "lunch?" } }))!] : [], { countUnread: true });
@@ -103,5 +103,22 @@ describe("MessageStore", () => {
     store.markChatRead(PN);
     store.deleteChat(GROUP);
     expect(store.listChats({ limit: 20, page: 1 }).items.map((c) => [c.jid, c.unreadCount])).toEqual([[PN, 0]]);
+  });
+
+  test("evicts the least recently active chat beyond maxChats", () => {
+    const store = new MessageStore(10, 2);
+    const jids = ["1@s.whatsapp.net", "2@s.whatsapp.net", "3@s.whatsapp.net"];
+    jids.forEach((jid, i) => save(store, msg({ id: `x${i}`, jid, ts: 1000 + i })));
+
+    expect(store.listChats({ limit: 20, page: 1 }).items.map((c) => c.jid)).toEqual([jids[2], jids[1]]);
+    expect(store.listMessages(jids[0]!, { limit: 5 }).items).toEqual([]);
+  });
+
+  test("clear empties chats and contacts", () => {
+    const store = new MessageStore(10, 10);
+    store.upsertContact(PN, "Budi");
+    save(store, msg({ id: "z" }));
+    store.clear();
+    expect(store.listChats({ limit: 20, page: 1 }).total).toBe(0);
   });
 });
