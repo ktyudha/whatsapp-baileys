@@ -4,6 +4,7 @@ import { useMultiFileAuthState, type WASocket } from "@whiskeysockets/baileys";
 
 import { log } from "@core/helpers/index.helper";
 import env from "@/config/env.config";
+import { clearMessageStore } from "@core/store";
 
 export async function loadSession() {
   log.debug("WhatsApp: loading session", { authDir: env.WA_AUTH_DIR });
@@ -21,6 +22,8 @@ async function isRegistered(dir: string) {
 }
 
 export async function clearSession() {
+  clearMessageStore();
+
   // The auth dir is a Docker bind mount (cannot be renamed/removed itself), so we
   // only ever touch its contents.
   const dir = env.WA_AUTH_DIR;
@@ -34,8 +37,7 @@ export async function clearSession() {
   }
 
   for (const name of await readdir(dir)) {
-    // The chat store lives on the same volume but is not session state.
-    if (name.startsWith("_backup-") || name.startsWith("store.sqlite")) continue;
+    if (name.startsWith("_backup-")) continue;
 
     if (registered) await rename(join(dir, name), join(dir, backupName, name));
     else await rm(join(dir, name), { recursive: true, force: true });

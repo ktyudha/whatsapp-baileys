@@ -3,6 +3,6 @@ url: "{{baseUrl}}/{{apiVersion}}/connection/logout"
 method: POST
 headers:
   Accept: application/json
-description: Log out the device, clear the session (chat store kept) and restart for a fresh QR
+description: Log out the device, clear the session (in-memory chat store is cleared too) and restart for a fresh QR
 settings: {}
 order: 3000

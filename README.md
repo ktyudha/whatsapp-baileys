@@ -46,7 +46,7 @@ All environment variables are validated with Zod ([src/config/type.config.ts](sr
 - `WA_FORWARD_ENABLED` / `WA_FORWARD_SOURCE_WHITELIST` / `WA_FORWARD_TARGET_JIDS` — forward messages from specific chats to other chats
 - `WA_REDIRECT_GROUP_ID` — forward every private message into this group, with reply-routing back to the original sender
 - `WA_COMMAND_ADMIN_JIDS` — whitelist of JIDs allowed to run `!`-commands (empty disables all commands)
-- `WA_STORE_ENABLED` / `WA_STORE_PATH` / `WA_STORE_MAX_MESSAGES_PER_CHAT` — SQLite store (default `<WA_AUTH_DIR>/store.sqlite`, so it persists on the auth volume) that feeds `GET /api/v1/chats` and `GET /api/v1/chats/{jid}/messages`. Text/metadata only, no media; history from before the store existed is not available
+- `WA_STORE_ENABLED` / `WA_STORE_MAX_MESSAGES_PER_CHAT` (default 200) / `WA_STORE_MAX_CHATS` (default 500) — bounded in-memory store that feeds `GET /api/v1/chats` and `GET /api/v1/chats/{jid}/messages`. Nothing is written to disk: it is lost on restart and cleared on logout/session reset, and only holds messages seen since the service started or delivered by WhatsApp history sync after pairing. Text/metadata only, no media
 - `WA_REJECT_CALLS` — auto-reject incoming voice/video calls with a text reply; call outcomes are reported to `WA_REDIRECT_GROUP_ID` when set
 
 ## Architecture
