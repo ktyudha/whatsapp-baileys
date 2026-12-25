@@ -10,6 +10,8 @@ import {
   emitHistory,
   emitMessageUpdates,
   emitUpsert,
+  learnLidMappings,
+  warmLids,
 } from "@services/whatsapp/webhook/webhook-events.service";
 import env from "@/config/env.config";
 import { handleDisconnect, resetReconnectAttempts } from "@services/whatsapp/authentication/disconnect.service";
@@ -50,7 +52,7 @@ export default function whatsappEvents(sock: WASocket, ctx: WhatsAppContext) {
 
   sock.ev.on("messages.upsert", (event) => {
     cacheMessages(event);
-    emitUpsert(event);
+    void warmLids(sock, event.messages.flatMap((m) => [m.key.remoteJid, m.key.participant])).then(() => emitUpsert(event));
     handleIncomingMessages(sock, event);
   });
 
@@ -65,13 +67,23 @@ export default function whatsappEvents(sock: WASocket, ctx: WhatsAppContext) {
   sock.ev.on("call", (calls) => handleIncomingCalls(sock, calls));
 
   sock.ev.on("messages.update", (updates) => {
-    emitMessageUpdates(updates);
+    void warmLids(sock, updates.map((u) => u.key.remoteJid)).then(() => emitMessageUpdates(updates));
     handlePollVoteUpdates(sock, updates);
   });
 
-  sock.ev.on("chats.upsert", emitChatsUpserted);
-  sock.ev.on("chats.update", emitChatsUpdated);
-  sock.ev.on("chats.delete", emitChatsDeleted);
+  sock.ev.on("lid-mapping.update", (mapping) => learnLidMappings([mapping]));
+  sock.ev.on("chats.upsert", async (chats) => {
+    await warmLids(sock, chats.map((chat) => chat.id));
+    emitChatsUpserted(chats);
+  });
+  sock.ev.on("chats.update", async (chats) => {
+    await warmLids(sock, chats.map((chat) => chat.id));
+    emitChatsUpdated(chats);
+  });
+  sock.ev.on("chats.delete", async (jids) => {
+    await warmLids(sock, jids);
+    emitChatsDeleted(jids);
+  });
   sock.ev.on("contacts.upsert", emitContacts);
   sock.ev.on("contacts.update", (updates) => emitContacts(updates as Parameters<typeof emitContacts>[0]));
   sock.ev.on("messaging-history.set", emitHistory);

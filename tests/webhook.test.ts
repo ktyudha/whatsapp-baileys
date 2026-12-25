@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { WAMessage } from "@whiskeysockets/baileys";
 
-import { toMessageUpsert } from "../src/core/helpers/webhook-payload.helper";
+import { clearLidMap, isUnmappedLid, learnLid, toMessageUpsert, toPnJid } from "../src/core/helpers/webhook-payload.helper";
 import { signWebhook } from "../src/core/webhook/signature";
 import { WebhookQueue, backoffMs, type WebhookQueueOptions } from "../src/core/webhook/webhook-queue.core";
 
@@ -203,5 +203,28 @@ describe("toMessageUpsert", () => {
     expect(toMessageUpsert(msg({ id: "G", message: { reactionMessage: { text: "x" } } }), true)).toBeUndefined();
     expect(toMessageUpsert(msg({ id: "H", message: { protocolMessage: {} } }), true)).toBeUndefined();
     expect(toMessageUpsert(msg({ id: "I", jid: "status@broadcast" }), true)).toBeUndefined();
+  });
+});
+
+describe("LID normalization", () => {
+  const LID = "98765432100@lid";
+
+  test("a LID learned from a message maps later events to the phone-number jid", () => {
+    clearLidMap();
+    const first = toMessageUpsert({ key: { id: "A1", remoteJid: LID, remoteJidAlt: PN, fromMe: false }, message: { conversation: "hi" }, messageTimestamp: 1 } as WAMessage, true);
+    expect(first?.jid).toBe(PN);
+
+    const later = toMessageUpsert({ key: { id: "A2", remoteJid: LID, fromMe: false }, message: { conversation: "again" }, messageTimestamp: 2 } as WAMessage, true);
+    expect(later?.jid).toBe(PN);
+    expect(toPnJid(LID)).toBe(PN);
+  });
+
+  test("an unknown LID is left as is and reported as unmapped", () => {
+    clearLidMap();
+    expect(toPnJid(LID)).toBe(LID);
+    expect(isUnmappedLid(LID)).toBe(true);
+    learnLid(PN, LID);
+    expect(toPnJid(LID)).toBe(PN);
+    expect(isUnmappedLid(LID)).toBe(false);
   });
 });

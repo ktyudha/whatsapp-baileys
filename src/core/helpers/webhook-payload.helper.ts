@@ -14,12 +14,38 @@ export function toNumber(value: LongLike): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
-/** WhatsApp may address a private chat by LID; prefer the phone-number JID when known. */
+// WhatsApp is moving contacts to LIDs (`...@lid`). The same person can show up under a LID or a phone-number
+// JID depending on the event, so every JID we emit is mapped to the phone-number one when we know it.
+const lidToPn = new Map<string, string>();
+
+export function clearLidMap() {
+  lidToPn.clear();
+}
+
+/** Remembers a LID/phone-number pair, given in either order. */
+export function learnLid(a: string | null | undefined, b: string | null | undefined) {
+  if (!a || !b) return;
+
+  const [lid, pn] = a.endsWith("@lid") ? [a, b] : [b, a];
+
+  if (lid.endsWith("@lid") && pn.endsWith("@s.whatsapp.net")) lidToPn.set(jidNormalizedUser(lid), jidNormalizedUser(pn));
+}
+
+export const isUnmappedLid = (jid: string | null | undefined): jid is string => Boolean(jid?.endsWith("@lid") && !lidToPn.has(jidNormalizedUser(jid)));
+
+/** The phone-number JID for a LID when known, otherwise the (normalized) JID unchanged. */
+export function toPnJid(jid: string): string {
+  const normalized = jidNormalizedUser(jid);
+
+  return lidToPn.get(normalized) ?? normalized;
+}
+
 export function resolveChatJid(message: WAMessage): string | undefined {
   const { remoteJid, remoteJidAlt } = message.key;
-  const jid = remoteJid?.endsWith("@lid") && remoteJidAlt ? remoteJidAlt : remoteJid;
 
-  return jid ? jidNormalizedUser(jid) : undefined;
+  learnLid(remoteJid, remoteJidAlt);
+
+  return remoteJid ? toPnJid(remoteJid) : undefined;
 }
 
 export function mapStatus(status: number | null | undefined): MessageStatus | null {
@@ -98,14 +124,16 @@ export function toMessageUpsert(message: WAMessage, isNew: boolean): MessageUpse
 
   const fromMe = Boolean(message.key.fromMe);
   const isGroup = getJidType(jid) === "group";
-  const participant = message.key.participantAlt ?? message.key.participant ?? message.participant;
+  learnLid(message.key.participant, message.key.participantAlt);
+
+  const participant = message.key.participant ?? message.participant;
   const sender = fromMe ? null : isGroup ? participant : jid;
 
   return {
     id,
     jid,
     fromMe,
-    senderJid: sender ? jidNormalizedUser(sender) : null,
+    senderJid: sender ? toPnJid(sender) : null,
     pushName: fromMe ? null : (message.pushName ?? null),
     type,
     text,

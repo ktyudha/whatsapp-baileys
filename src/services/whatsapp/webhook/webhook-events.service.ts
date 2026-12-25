@@ -1,8 +1,7 @@
-import { jidNormalizedUser } from "@whiskeysockets/baileys";
-import type { BaileysEventMap, WAMessage, WAMessageKey } from "@whiskeysockets/baileys";
+import type { BaileysEventMap, LIDMapping, WAMessage, WAMessageKey, WASocket } from "@whiskeysockets/baileys";
 
 import { log } from "@core/helpers/index.helper";
-import { mapStatus, resolveChatJid, toMessageUpsert, toNumber } from "@core/helpers/webhook-payload.helper";
+import { clearLidMap, isUnmappedLid, learnLid, mapStatus, resolveChatJid, toMessageUpsert, toNumber, toPnJid } from "@core/helpers/webhook-payload.helper";
 import { emitWebhook } from "@core/webhook";
 
 /** Webhook emission must never break a socket handler: log and carry on. */
@@ -19,6 +18,26 @@ const contactNames = new Map<string, string>();
 
 export function clearContactNames() {
   contactNames.clear();
+  clearLidMap();
+}
+
+export function learnLidMappings(mappings: LIDMapping[] | undefined) {
+  for (const { lid, pn } of mappings ?? []) learnLid(lid, pn);
+}
+
+/** Asks Baileys for the phone number behind LIDs we have not mapped yet, so the sync emitters below can resolve them. */
+export async function warmLids(sock: WASocket, jids: Array<string | null | undefined>) {
+  const unknown = new Set(jids.filter(isUnmappedLid));
+
+  await Promise.all(
+    [...unknown].map(async (lid) => {
+      try {
+        learnLid(lid, await sock.signalRepository.lidMapping.getPNForLID(lid));
+      } catch {
+        // no mapping yet: the LID is emitted as is
+      }
+    }),
+  );
 }
 
 export function emitMessages(messages: WAMessage[], isNew: boolean) {
@@ -54,7 +73,7 @@ function emitChats(chats: BaileysEventMap["chats.upsert"], partial: boolean) {
     for (const chat of chats) {
       if (!chat.id || (partial && chat.unreadCount == null)) continue;
 
-      const jid = jidNormalizedUser(chat.id);
+      const jid = toPnJid(chat.id);
       const lastTs = toNumber(chat.conversationTimestamp);
 
       emitWebhook("chat.upsert", {
@@ -73,22 +92,20 @@ export const emitChatsUpdated = (chats: BaileysEventMap["chats.update"]) => emit
 
 export function emitChatsDeleted(jids: string[]) {
   safely("chat delete", () => {
-    for (const jid of jids) emitWebhook("chat.delete", { jid: jidNormalizedUser(jid) });
+    for (const jid of jids) emitWebhook("chat.delete", { jid: toPnJid(jid) });
   });
 }
 
 export function emitContacts(contacts: BaileysEventMap["contacts.upsert"]) {
   safely("contacts", () => {
     for (const contact of contacts) {
+      learnLid(contact.lid ?? contact.id, contact.phoneNumber ?? contact.id);
+
       // `name` is the address-book name; `notify` is the name the contact chose for themselves.
       const name = contact.name ?? contact.verifiedName ?? contact.notify;
       if (!name) continue;
 
-      for (const id of new Set([contact.id, contact.phoneNumber, contact.lid])) {
-        if (!id) continue;
-
-        const jid = jidNormalizedUser(id);
-
+      for (const jid of new Set([contact.id, contact.phoneNumber, contact.lid].filter(Boolean).map((id) => toPnJid(id!)))) {
         contactNames.set(jid, name);
         emitWebhook("contact.update", { jid, name });
       }
@@ -97,6 +114,7 @@ export function emitContacts(contacts: BaileysEventMap["contacts.upsert"]) {
 }
 
 export function emitHistory(history: BaileysEventMap["messaging-history.set"]) {
+  learnLidMappings(history.lidPnMappings);
   emitContacts(history.contacts);
   emitChatsUpserted(history.chats);
   emitMessages(history.messages, false);
